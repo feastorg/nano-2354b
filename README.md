@@ -129,7 +129,7 @@ needs 0.7 × 5 V.
   two vias. C19 has its own via, and VREG_FB comes from C18, not under L2.
 - C17 and C18 keep KiCad's 0402 footprint name, but their pads are narrowed on the board to 0.46 × 0.55 mm,
   0.57 mm apart (scaled from figure 26), so that VREG_LX passes between them. Keep that edit too.
-- L2's marked end belongs on pad 1, on +1V1, by the silkscreen dot. L1, the 5 V buck's inductor, is 8.2 mm
+- L2's marked end is pad 2, on +1V1, by the silkscreen dot. L1, the 5 V buck's inductor, is 8.2 mm
   away, since a stray field upsets the core regulator.
 - +3.3V leaves U4 through three vias into In2 and into a pour on F inside U1's ring of pins, which feeds
   the IOVDD pins from the inside. +1V1 goes from C18 to the three DVDD pins on In2, 0.4 mm wide.
@@ -159,10 +159,9 @@ The pre-fab checklist and how to order from JLC are in bread-infra's
 - [ ] Pre-fab checklist passed
 - [ ] JLC placement rows in bread-infra for the six new parts: C39843328, C42411119, C20625731, C23733, C1548,
       C25105. A trial on 2026-12-23 aligned all six at 0 degrees, pin 1 confirmed for U1 and Y1.
-- [ ] L2's orientation. JLC's footprint for C42411119 draws the polarity dot at pad 2, and this board needs the
-      marked end at pad 1. The alignment tool treats L2 as unpolarized and gives 0 degrees, which would fit it
-      backwards. Set 180 degrees in its row, or swap L2's two pins in the schematic and turn it round, and
-      check the dot in JLC's placement preview.
+- [ ] L2's orientation. Its marked end must sit on +1V1, by the board's silkscreen dot. JLC's footprint for
+      C42411119 draws the dot at pad 2, which is +1V1 here, so 0 degrees is right. The alignment tool treats
+      L2 as unpolarized and does not check this: check the dot in JLC's placement preview.
 - [ ] The stepping of JLC's C39843328. The draft Slice Interface 2 asks for A4 or later, because of erratum
       RP2350-E9. I have not found it stated.
 

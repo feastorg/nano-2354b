@@ -15068,7 +15068,7 @@
 	)
 	(symbol
 		(lib_id "Device:L")
-		(at 215.9 132.08 0)
+		(at 215.9 132.08 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15085,7 +15085,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "3.3u"
@@ -15096,7 +15096,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_Abracon_AOTA-B201610S"
@@ -17963,7 +17963,7 @@
 		)
 		(uuid "aa0bf039-ac98-519e-8a87-30ec94edfdd9")
 	)
-	(text "RP2350 datasheet 6.3.7, 6.3.8. L2 pad 1 is the marked end and goes to +1V1.\nC17 VREG_VIN, C18 output, C19 VREG_AVDD filter: on L2's side, at the pins."
+	(text "RP2350 datasheet 6.3.7, 6.3.8. L2 pad 2 is the marked end and goes to +1V1.\nC17 VREG_VIN, C18 output, C19 VREG_AVDD filter: on L2's side, at the pins."
 		(exclude_from_sim no)
 		(at 207.01 153.67 0)
 		(effects
