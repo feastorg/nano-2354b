@@ -12,8 +12,11 @@ layers, parts on both sides.
 
 ## Status
 
-- Revision: r1, placed and not routed. The board file has no tracks, vias or pours yet.
-- `just erc` passes. `just drc` fails on the open connections until the board is routed.
+- Revision: r1, routed, not ordered. ERC has no findings. DRC with schematic parity has no errors and no
+  unconnected items, with 10 warnings: 7 for J1's, J2's and J3's silkscreen at the board edge, and 3 for
+  the footprints of C17, C18 and U1, edited on purpose (see [Layout](#layout)).
+- Two things to settle before ordering: L2's orientation at JLC, and the chip stepping. See
+  [Before ordering](#before-ordering).
 
 ## Pin map
 
@@ -55,6 +58,9 @@ Checked against the RP2350 datasheet's pin list (14.8.2) and function table (Tab
   ADC_AVDD. The header pin shows that supply through R10 (10k), so a carrier can sense it. A
   capacitor there is harmless. 5 V there pushes 0.17 mA into the 3.3 V rail, less than the power
   LED alone draws. Firmware that calls for an external reference gets the 3.3 V supply instead.
+- A pull-up that has to track the ADC reference, such as the 12.7k SLOT_ID pull-up on A3 in the draft Slice
+  Interface 2, goes to the 3V3 pin, not to AREF. AREF has R10 (10k) in series, which would add to the
+  pull-up and skew the reading. The 3V3 rail and ADC_AVDD differ only by the drop across R9 (33 Ω).
 
 ## 5 V signals
 
@@ -109,32 +115,33 @@ needs 0.7 × 5 V.
 
 ## Layout
 
-Placement rules, for the routing:
-
-- U1 is turned so that its analog pins face the analog header, its digital pins D0 to D12 face
-  theirs in the same order, and the core regulator faces the free side.
-- Core regulator: RP2350 datasheet 6.3.8, figure 26, turned 90 degrees clockwise. C17, C18, L2,
-  C19 and R8 are on F with U1. L2's marked end is pad 1, on +1V1, by the silkscreen dot. When
-  routing: the C17 and C18 grounds join the main ground at one point with two vias, C19 gets its own
-  via, VREG_FB comes from C18 and not under L2, and the inner layers are cut away under L2 and
-  VREG_LX.
+- Four layers: F signals and a GND pour, In1 solid GND, In2 +3.3V, +5V and VIN pours, B signals with +5V, VIN,
+  VUSB and GND pours. In1 is cut only under L2 and VREG_LX. Tracks and clearances are 0.15 mm or more; all
+  97 vias are 0.5 mm with a 0.3 mm hole.
+- The pours join SMD pads solid and through-hole pads through thermal reliefs, so the headers hand-solder.
+- U1 is turned so that its analog pins face the analog header, its digital pins D0 to D12 face theirs in
+  the same order, and the core regulator faces the free side.
+- U1's ground pad has 8 thermal vias in a cross. Its paste is four 1.23 mm windows instead of KiCad's
+  nine, so that every via is 0.17 mm or more from paste. Keep the edit when updating footprints.
+  bread-infra's `--prefab` check still lists these vias: it counts any via in a pad that has paste.
+- Core regulator: RP2350 datasheet 6.3.8, figure 26, turned 90 degrees clockwise. C17, C18, L2, C19 and R8
+  are on F with U1. The C17 and C18 grounds and VREG_PGND are an island on F that meets In1 at one point,
+  two vias. C19 has its own via, and VREG_FB comes from C18, not under L2.
 - C17 and C18 keep KiCad's 0402 footprint name, but their pads are narrowed on the board to 0.46 × 0.55 mm,
-  0.57 mm apart (scaled from figure 26), so that VREG_LX passes between them at 0.25 mm. DRC reports
-  both as `lib_footprint_mismatch`; keep the edit when updating footprints.
-- L1, the 5 V buck's inductor, is 8.2 mm from L2, since a stray field upsets the core regulator.
-- Each IOVDD and DVDD pin has a capacitor on B, beside a via in the ring between U1's pins and its
-  ground pad. C31 is on F for USB_OTP_VDD and QSPI_IOVDD. C22, 4.7 µF, is on the DVDD pin away
-  from L2, as the datasheet asks.
+  0.57 mm apart (scaled from figure 26), so that VREG_LX passes between them. Keep that edit too.
+- L2's marked end belongs on pad 1, on +1V1, by the silkscreen dot. L1, the 5 V buck's inductor, is 8.2 mm
+  away, since a stray field upsets the core regulator.
+- +3.3V leaves U4 through three vias into In2 and into a pour on F inside U1's ring of pins, which feeds
+  the IOVDD pins from the inside. +1V1 goes from C18 to the three DVDD pins on In2, 0.4 mm wide.
+- Each IOVDD and DVDD pin has a capacitor on B. C31 is on F for USB_OTP_VDD and QSPI_IOVDD. C22, 4.7 µF, is
+  on the DVDD pin away from L2, as the datasheet asks. C29 is the furthest, about 3 mm of copper from pin 60.
+- +5V runs from D2 to the buck's output caps on B, round the top of U1, 0.75 mm at its narrowest.
+- Buck (TI SLVSDG7A section 10): U3 and its input caps on B, L1 on F over U3's edge. SW reaches L1 through two
+  vias; the output caps C13 to C15 are on B beside L1, tied to it by five.
+- USB: U2 (ESD) is under J1's contacts and R12 and R13 (27R) are under U1's pins. The pair runs together on In2
+  from U2 to U1's edge, then on B, with In1's GND unbroken over all of it. About 21 mm for D+ and 24 mm
+  for D-, including the links between J1's and U2's doubled pins; at 12 Mbit/s the difference does not matter.
 - Crystal: the parts and values of "Hardware design with RP2350", chapter 4. Do not change them.
-- USB: U2 (ESD) is under J1's contacts and R12 and R13 (27R) are under U1's pins. The pair crosses
-  under U1 on an inner layer or B, about 13 mm.
-- Track and clearance: 0.15 mm, vias 0.5 mm with a 0.3 mm hole. U1's pads are 0.2 mm wide on a
-  0.4 mm pitch.
-
-- Trial route, 2026-12-23, Freerouting 2.5 on a throwaway copy: with GND, +5V and +3.3V left out,
-  every other net routes on F, In2 and B with 35 vias. With those three routed as tracks too it left
-  8 connections open on an earlier placement and 29 on this one, so they need planes and pours laid
-  by hand: GND on In1, +3.3V and +5V in pours on In2 and B.
 
 ## Bill of materials
 
@@ -149,10 +156,15 @@ JLC parts sit on both sides, so the order is a two-sided Standard assembly.
 The pre-fab checklist and how to order from JLC are in bread-infra's
 [jlc-ordering.md](https://github.com/feastorg/bread-infra/blob/main/docs/jlc-ordering.md#pre-fab-checklist).
 
-- [ ] Board routed
 - [ ] Pre-fab checklist passed
-- [ ] JLC placement rows for the six new parts: C39843328, C42411119, C20625731, C23733, C1548, C25105
-- [ ] L2's marked end is on pad 1 in JLC's placement preview
+- [ ] JLC placement rows in bread-infra for the six new parts: C39843328, C42411119, C20625731, C23733, C1548,
+      C25105. A trial on 2026-12-23 aligned all six at 0 degrees, pin 1 confirmed for U1 and Y1.
+- [ ] L2's orientation. JLC's footprint for C42411119 draws the polarity dot at pad 2, and this board needs the
+      marked end at pad 1. The alignment tool treats L2 as unpolarized and gives 0 degrees, which would fit it
+      backwards. Set 180 degrees in its row, or swap L2's two pins in the schematic and turn it round, and
+      check the dot in JLC's placement preview.
+- [ ] The stepping of JLC's C39843328. The draft Slice Interface 2 asks for A4 or later, because of erratum
+      RP2350-E9. I have not found it stated.
 
 ## Development
 
