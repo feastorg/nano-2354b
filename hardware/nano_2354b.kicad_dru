@@ -1,0 +1,7 @@
+(version 1)
+
+# The source stamp's path run is 0.75 mm text: at 0.8 mm it is longer than any free strip
+# on the board. The condition matches the text as written, ${SOURCE_STAMP_PATH}.
+(rule "source stamp path"
+	(condition "A.Type == 'Text' && A.Text == '*SOURCE_STAMP_PATH*'")
+	(constraint text_height (min 0.75mm)))

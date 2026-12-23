@@ -1,0 +1,120 @@
+grain_schema_version: "1.1"
+
+id: "nano-2354b"
+name: "Nano 2354B"
+status: "prototype"
+category: "module"
+
+summary: "Nano-format RP2354B development board: 3.3 V, native USB-C, the classic Nano pinout."
+
+version:
+  hardware: "r1"
+
+license:
+  hardware: "CERN-OHL-S-2.0"
+  firmware: null
+  documentation: null
+
+repository:
+  url: "https://github.com/feastorg/nano-2354b"
+
+compatibility: null
+
+related_slices: null
+
+hardware:
+  form_factor: "arduino-nano"
+  pcb_layers: 4
+  exceptions:
+    - item: "jlc_side:C1"
+      reason: &two_sided "a 43.2 x 17.8 mm Nano board has no room for every part on F.Cu, so r1 is a two-sided Standard assembly"
+    - item: "jlc_side:C5"
+      reason: *two_sided
+    - item: "jlc_side:C6"
+      reason: *two_sided
+    - item: "jlc_side:C7"
+      reason: *two_sided
+    - item: "jlc_side:C8"
+      reason: *two_sided
+    - item: "jlc_side:C9"
+      reason: *two_sided
+    - item: "jlc_side:C10"
+      reason: *two_sided
+    - item: "jlc_side:C11"
+      reason: *two_sided
+    - item: "jlc_side:C12"
+      reason: *two_sided
+    - item: "jlc_side:C13"
+      reason: *two_sided
+    - item: "jlc_side:C14"
+      reason: *two_sided
+    - item: "jlc_side:C15"
+      reason: *two_sided
+    - item: "jlc_side:C16"
+      reason: *two_sided
+    - item: "jlc_side:C20"
+      reason: *two_sided
+    - item: "jlc_side:C21"
+      reason: *two_sided
+    - item: "jlc_side:C22"
+      reason: *two_sided
+    - item: "jlc_side:C23"
+      reason: *two_sided
+    - item: "jlc_side:C24"
+      reason: *two_sided
+    - item: "jlc_side:C25"
+      reason: *two_sided
+    - item: "jlc_side:C26"
+      reason: *two_sided
+    - item: "jlc_side:C27"
+      reason: *two_sided
+    - item: "jlc_side:C28"
+      reason: *two_sided
+    - item: "jlc_side:C29"
+      reason: *two_sided
+    - item: "jlc_side:C30"
+      reason: *two_sided
+    - item: "jlc_side:C32"
+      reason: *two_sided
+    - item: "jlc_side:C33"
+      reason: *two_sided
+    - item: "jlc_side:C34"
+      reason: *two_sided
+    - item: "jlc_side:D2"
+      reason: *two_sided
+    - item: "jlc_side:F1"
+      reason: *two_sided
+    - item: "jlc_side:R1"
+      reason: *two_sided
+    - item: "jlc_side:R2"
+      reason: *two_sided
+    - item: "jlc_side:R3"
+      reason: *two_sided
+    - item: "jlc_side:R4"
+      reason: *two_sided
+    - item: "jlc_side:R5"
+      reason: *two_sided
+    - item: "jlc_side:R6"
+      reason: *two_sided
+    - item: "jlc_side:R7"
+      reason: *two_sided
+    - item: "jlc_side:R9"
+      reason: *two_sided
+    - item: "jlc_side:R10"
+      reason: *two_sided
+    - item: "jlc_side:R12"
+      reason: *two_sided
+    - item: "jlc_side:R13"
+      reason: *two_sided
+    - item: "jlc_side:U2"
+      reason: *two_sided
+    - item: "jlc_side:U3"
+      reason: *two_sided
+    - item: "jlc_side:U4"
+      reason: *two_sided
+
+firmware: null
+
+metadata:
+  tags: ["nano", "rp2354b", "dev-board"]
+  updated: "2026-12-23"

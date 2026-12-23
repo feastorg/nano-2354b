@@ -1,0 +1,170 @@
+# nano-2354b
+
+A Nano-format RP2354B development board: RP2354B (QFN-80, dual core, 2 MB flash inside), USB-C on
+the chip's own USB, TPS54202 buck from VIN, the classic Nano pinout. 43.18 × 17.78 mm, four
+layers, parts on both sides.
+
+**This is a 3.3 V board.** A0 to A3, A6 and A7 take 3.3 V at most, always. The other pins take
+5 V only while the board is powered. Read [5 V signals](#5-v-signals) before plugging it into a
+5 V carrier.
+
+**Board:** KiCad project in [`hardware/`](hardware/) · details in [`grain.yaml`](grain.yaml)
+
+## Status
+
+- Revision: r1, placed and not routed. The board file has no tracks, vias or pours yet.
+- `just erc` passes. `just drc` fails on the open connections until the board is routed.
+
+## Pin map
+
+Checked against the RP2350 datasheet's pin list (14.8.2) and function table (Table 677).
+
+| Nano pin | GPIO | U1 pin | Function used | PWM | 5 V while powered |
+| --- | --- | --- | --- | --- | --- |
+| D0 / RX | 5 | 2 | UART1 RX | 2B | yes |
+| D1 / TX | 4 | 1 | UART1 TX | 2A | yes |
+| D2 | 6 | 3 | | 3A | yes |
+| D3 | 7 | 4 | | 3B | yes |
+| D4 | 8 | 6 | | 4A | yes |
+| D5 | 9 | 7 | | 4B | yes |
+| D6 | 10 | 8 | | 5A | yes |
+| D7 | 11 | 9 | | 5B | yes |
+| D8 | 12 | 11 | | 6A | yes |
+| D9 | 13 | 12 | | 6B | yes |
+| D10 / SS | 17 | 17 | SPI0 CSn | 0B | yes |
+| D11 / MOSI | 19 | 19 | SPI0 TX | 1B | yes |
+| D12 / MISO | 20 | 20 | SPI0 RX | 2A (shared with D1) | yes |
+| D13 / SCK, LED L | 34 | 43 | SPI0 SCK | 9A | yes |
+| A0 | 40 | 49 | ADC0 | 8A | **no** |
+| A1 | 41 | 52 | ADC1 | 8B | **no** |
+| A2 | 42 | 53 | ADC2 | 9A (shared with D13) | **no** |
+| A3 | 43 | 54 | ADC3 | 9B | **no** |
+| A4 / SDA | 36 | 45 | I2C0 SDA, no ADC | 10A | yes |
+| A5 / SCL | 37 | 46 | I2C0 SCL, no ADC | 10B | yes |
+| A6 | 46 | 57 | ADC6 | 11A | **no** |
+| A7 | 47 | 58 | ADC7 | 11B | **no** |
+| RESET (both) | RUN | 35 | reset, active low | | yes |
+| AREF | | | 3.3 V output, see below | | tolerated |
+
+- D2 to D9 are GPIO *n* + 4. Two pins that share a PWM channel cannot carry different duty cycles.
+- A4 and A5 cannot read analog voltages. The ADC pins are not 5 V tolerant and a carrier may pull
+  the I2C bus up to 5 V, so SDA and SCL sit on GPIO36 and 37, which are.
+- D13 and up are above GPIO31: a PIO program that uses them needs its GPIO base set to 16.
+- The other 26 GPIOs are not brought out.
+- AREF is not an input. The RP2350 has no reference pin: the ADC measures against its supply,
+  ADC_AVDD. The header pin shows that supply through R10 (10k), so a carrier can sense it. A
+  capacitor there is harmless. 5 V there pushes 0.17 mA into the 3.3 V rail, less than the power
+  LED alone draws. Firmware that calls for an external reference gets the 3.3 V supply instead.
+
+## 5 V signals
+
+RP2350 datasheet, Table 1680: a digital GPIO (GPIO0 to 39, RUN, SWD) takes 5.5 V with IOVDD at
+3.3 V, 4.2 V with IOVDD at 2.5 V, and 3.63 V with IOVDD at 1.8 V or off. GPIO40 to 47 never take
+more than IOVDD + 0.5 V. The board adds no level shifting, dividers or clamps.
+
+So a carrier's 5 V pull-up is safe once the board's 3.3 V rail is up, and over the limit before that:
+
+- **The carrier feeds the 5V pin** (most Slices): U4, the 3.3 V regulator, is enabled by its own
+  input, so 3.3 V starts with the 5 V rail. If the pull-ups come from that same rail and it ramps
+  slowly, they stay close to IOVDD all the way up. If the rail steps, the pins can sit above
+  3.63 V until 3.3 V is up: 20 µs typical unloaded, and at most about 1.3 ms if U4 charged the
+  rail's 20 µF (nominal) at its 50 mA short-circuit limit (Diodes DS39724).
+- **The board makes its own 5 V from VIN while the pull-ups are already live**: 3.3 V waits for the
+  buck's 5 ms soft start (TI SLVSDG7A). For that time the pins are over their absolute maximum.
+  Pull the bus up from this board's 5V pin, or to 3.3 V.
+- **The board is off and the carrier's 5 V stays on**: over the maximum for as long as it lasts.
+  Do not run a carrier this way.
+
+The pull-up resistor limits the current, but the datasheet gives no current that makes this safe.
+D1 (green, `3V3`) is on the 3.3 V rail: lit means the digital pins can take 5 V.
+
+A 3.3 V output high is at least 2.62 V, enough for a 5 V part with TTL inputs and not for one that
+needs 0.7 × 5 V.
+
+## Programming
+
+- USB-C goes to the RP2354B's own USB (full speed). There is no USB-UART bridge.
+- Bootloader: hold BOOT (SW2), press and release RESET (SW1), release BOOT. The board appears as a
+  USB drive that takes a `.uf2`. A chip with empty flash goes there by itself.
+- BOOT pulls QSPI_SS low through R15 (1k). It is only on the button: both header RESET pins are RUN.
+- SWD: test pads `CLK`, `DIO` and `GND` on the top side. Centres in mm from the board's top-left
+  corner (the USB end, J2 along the top): (9.0, 4.0), (12.4, 4.0) and (10.7, 5.1).
+- Firmware settings: RP2350B (48 GPIO), 12 MHz crystal, 2 MB flash. UART1 on GPIO4 and 5, I2C0 on
+  GPIO36 and 37, SPI0 on GPIO17, 19, 20 and 34.
+- Chip stepping A2 has erratum RP2350-E9: an input left between logic levels leaks about 120 µA
+  and can stick near 2.2 V. Use a pull-down of 8.2 kΩ or less. A3 and A4 are not affected.
+
+## Power
+
+- VIN, 7 to 21 V, and its buck to +5V are nano-4809's, same circuit and values: U3 (TPS54202H)
+  starts at 5.9 V and stops at 5.4 V. D4 clamps hot-plug ringing. There is no reverse-polarity
+  protection.
+- USB: VBUS through F1 (500 mA PTC) and D2 (Schottky) to +5V. D2 keeps +5V out of VBUS.
+- The 5V header pin is the +5V rail itself. It is an output on USB or VIN, and a carrier can feed it
+  instead. Then U3's high-side body diode puts about 4 V on the VIN pin, which is harmless.
+- U4 (AP2112K-3.3, 600 mA) makes +3.3V from +5V for the chip and the 3V3 header pin. Its SOT-23-5
+  is 184 °C/W with no copper, so plan on about 250 mA in total: 0.43 W, a rise of 78 °C.
+- The chip's own regulator makes 1.1 V with L2, C17 and C18. VREG_AVDD is filtered by R8 and C19,
+  ADC_AVDD by R9, C33 and C34.
+
+## Layout
+
+Placement rules, for the routing:
+
+- U1 is turned so that its analog pins face the analog header, its digital pins D0 to D12 face
+  theirs in the same order, and the core regulator faces the free side.
+- Core regulator: RP2350 datasheet 6.3.8, figure 26, turned 90 degrees clockwise. C17, C18, L2,
+  C19 and R8 are on F with U1. L2's marked end is pad 1, on +1V1, by the silkscreen dot. When
+  routing: the C17 and C18 grounds join the main ground at one point with two vias, C19 gets its own
+  via, VREG_FB comes from C18 and not under L2, and the inner layers are cut away under L2 and
+  VREG_LX.
+- C17 and C18 keep KiCad's 0402 footprint name, but their pads are narrowed on the board to 0.46 × 0.55 mm,
+  0.57 mm apart (scaled from figure 26), so that VREG_LX passes between them at 0.25 mm. DRC reports
+  both as `lib_footprint_mismatch`; keep the edit when updating footprints.
+- L1, the 5 V buck's inductor, is 8.2 mm from L2, since a stray field upsets the core regulator.
+- Each IOVDD and DVDD pin has a capacitor on B, beside a via in the ring between U1's pins and its
+  ground pad. C31 is on F for USB_OTP_VDD and QSPI_IOVDD. C22, 4.7 µF, is on the DVDD pin away
+  from L2, as the datasheet asks.
+- Crystal: the parts and values of "Hardware design with RP2350", chapter 4. Do not change them.
+- USB: U2 (ESD) is under J1's contacts and R12 and R13 (27R) are under U1's pins. The pair crosses
+  under U1 on an inner layer or B, about 13 mm.
+- Track and clearance: 0.15 mm, vias 0.5 mm with a 0.3 mm hole. U1's pads are 0.2 mm wide on a
+  0.4 mm pitch.
+
+- Trial route, 2026-12-23, Freerouting 2.5 on a throwaway copy: with GND, +5V and +3.3V left out,
+  every other net routes on F, In2 and B with 35 vias. With those three routed as tracks too it left
+  8 connections open on an earlier placement and 29 on this one, so they need planes and pours laid
+  by hand: GND on In1, +3.3V and +5V in pours on In2 and B.
+
+## Bill of materials
+
+The schematic is the BOM. Each fitted part carries `Manufacturer`, `MPN` and `LCSC`: a JLC/LCSC
+part number when JLC places it, or `hand` when it is soldered by hand (the two pin headers).
+`just bom` writes `build/bom.csv`, one row per value, footprint and MPN.
+
+JLC parts sit on both sides, so the order is a two-sided Standard assembly.
+
+## Before ordering
+
+The pre-fab checklist and how to order from JLC are in bread-infra's
+[jlc-ordering.md](https://github.com/feastorg/bread-infra/blob/main/docs/jlc-ordering.md#pre-fab-checklist).
+
+- [ ] Board routed
+- [ ] Pre-fab checklist passed
+- [ ] JLC placement rows for the six new parts: C39843328, C42411119, C20625731, C23733, C1548, C25105
+- [ ] L2's marked end is on pad 1 in JLC's placement preview
+
+## Development
+
+`just check` runs ERC and DRC (with schematic parity) on the board with kicad-cli and fails on any
+error. `hardware/Makefile` is bread-infra's KiBot build, which CI runs.
+
+## References
+
+- [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+- [Hardware design with RP2350](https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf)
+- [nano-4809](https://github.com/feastorg/nano-4809), the source of the format and the power section
+
+## License
+
+Hardware under CERN-OHL-S-2.0, software under GPL-3.0-or-later: see [LICENSING.md](LICENSING.md).
