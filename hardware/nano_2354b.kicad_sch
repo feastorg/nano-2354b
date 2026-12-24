@@ -25211,7 +25211,7 @@
 				)
 			)
 		)
-		(property "Value" "SMAJ22A"
+		(property "Value" "SMAJ18A"
 			(at 40.64 259.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25243,7 +25243,7 @@
 				)
 			)
 		)
-		(property "Description" "400W unidirectional Transient Voltage Suppressor, 22.0Vr, SMA(DO-214AC)"
+		(property "Description" "400W unidirectional Transient Voltage Suppressor, 18.0Vr, SMA(DO-214AC)"
 			(at 40.64 256.54 0)
 			(hide yes)
 			(show_name no)
@@ -25265,7 +25265,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMAJ22A"
+		(property "MPN" "SMAJ18A"
 			(at 40.64 256.54 0)
 			(hide yes)
 			(show_name no)
@@ -25276,7 +25276,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C148220"
+		(property "LCSC" "C148219"
 			(at 40.64 256.54 0)
 			(hide yes)
 			(show_name no)
@@ -25409,7 +25409,7 @@
 			)
 		)
 	)
-	(text "VIN 7 to 21 V. VOUT = 0.596 V x (1 + R6/R7) = 4.95 V (TI SLVSDG7A eq. 7).\nEN (R4/R5, 1 Mohm internal pull-down): on at 5.9 V (6.3 V worst case), off at 5.4 V (eq. 1, 2).\nThe buck is nano-4809's, same parts and values.\nD4 (22 V standoff) clamps hot-plug ringing on the ceramic input caps, not a rated surge."
+	(text "VIN 7 to 18 V. VOUT = 0.596 V x (1 + R6/R7) = 4.95 V (TI SLVSDG7A eq. 7).\nEN (R4/R5, 1 Mohm internal pull-down): on at 5.9 V (6.3 V worst case), off at 5.4 V (eq. 1, 2).\nThe buck is nano-4809's, same parts and values.\nD4 (18 V standoff) clamps hot-plug ringing on the ceramic input caps, not a rated surge."
 		(exclude_from_sim no)
 		(at 17.78 281.94 0)
 		(effects

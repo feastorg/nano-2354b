@@ -82,7 +82,8 @@ So a carrier's 5 V pull-up is safe once the board's 3.3 V rail is up, and over t
   Do not run a carrier this way.
 
 The pull-up resistor limits the current, but the datasheet gives no current that makes this safe.
-D1 (green, `3V3`) is on the 3.3 V rail: lit means the digital pins can take 5 V.
+D1 (green, `3V3`) is on the 3.3 V rail. It can glow before the rail is fully up, so it does not prove that the pins
+can take 5 V.
 
 A 3.3 V output high is at least 2.62 V, enough for a 5 V part with TTL inputs and not for one that
 needs 0.7 × 5 V.
@@ -102,10 +103,14 @@ needs 0.7 × 5 V.
 
 ## Power
 
-- VIN, 7 to 21 V, and its buck to +5V are nano-4809's, same circuit and values: U3 (TPS54202H)
-  starts at 5.9 V and stops at 5.4 V. D4 clamps hot-plug ringing. There is no reverse-polarity
-  protection.
-- USB: VBUS through F1 (500 mA PTC) and D2 (Schottky) to +5V. D2 keeps +5V out of VBUS.
+- VIN, 7 to 18 V. The buck to +5V is nano-4809's, same circuit and values: U3 (TPS54202H) starts at
+  5.9 V and stops at 5.4 V. D4 is an SMAJ18A here, not nano-4809's SMAJ22A, whose clamp could pass
+  U3's limit at 21 V. There is no reverse-polarity protection.
+- **Plugging in a live supply:** up to 18 V. With about 1 m of cable, the ringing on the ceramic input caps peaks near 19 V
+  from 12 V and 28 V from 18 V (my estimate, not measured), against U3's 30 V absolute maximum (TI SLVSDG7A 6.1).
+- USB: VBUS through F1 (500 mA PTC) and D2 (Schottky) to +5V. D2 keeps +5V out of VBUS,
+  apart from its leakage. A USB-C source that waits for VBUS at 0 V might not start while the board runs from VIN:
+  test a C-to-C cable with VIN on.
 - The 5V header pin is the +5V rail itself. It is an output on USB or VIN, and a carrier can feed it
   instead. Then U3's high-side body diode puts about 4 V on the VIN pin, which is harmless.
 - U4 (AP2112K-3.3, 600 mA) makes +3.3V from +5V for the chip and the 3V3 header pin. Its SOT-23-5
