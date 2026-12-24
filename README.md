@@ -162,7 +162,7 @@ The pre-fab checklist and how to order from JLC are in bread-infra's
 [jlc-ordering.md](https://github.com/feastorg/bread-infra/blob/main/docs/jlc-ordering.md#pre-fab-checklist).
 
 - [ ] Pre-fab checklist passed
-- [x] JLC placement rows in bread-infra for the six new parts and D4 (v1.21.14): all at 0 degrees, pin 1 confirmed for U1
+- [x] JLC placement rows in bread-infra for the six new parts and D4 (v1.21.16): all at 0 degrees, pin 1 confirmed for U1
       and Y1.
 - [ ] L2's orientation. Its marked end must sit on +1V1, by the board's silkscreen dot. JLC's footprint for
       C42411119 draws the dot at pad 2, which is +1V1 here, so 0 degrees is right. The alignment tool treats

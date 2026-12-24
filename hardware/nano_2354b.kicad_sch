@@ -15099,7 +15099,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Abracon_AOTA-B201610S"
+		(property "Footprint" "KMLib_Passives_SMD:Abracon_AOTA-B201610S"
 			(at 215.9 132.08 0)
 			(hide yes)
 			(show_name no)
