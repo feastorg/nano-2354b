@@ -858,11 +858,11 @@
 			)
 		)
 	)
-	(footprint "Inductor_SMD:L_Abracon_AOTA-B201610S"
+	(footprint "KMLib_Passives_SMD:Abracon_AOTA-B201610S"
 		(layer "F.Cu")
 		(uuid "2e6a7643-ecd5-4bb1-aaf2-781cbd6ef38c")
 		(at 86.72 86.01 90)
-		(descr "Inductor, Abracon, AOTA-B201610S, 2.0x1.6x1.0mm, (https://abracon.com/datasheets/AOTA-B201610S.pdf)")
+		(descr "Inductor, Abracon AOTA-B201610S, 2.0 x 1.6 x 1.0 mm (https://abracon.com/datasheets/AOTA-B201610S.pdf). KiCad 10.0.8's Inductor_SMD:L_Abracon_AOTA-B201610S, which KiCad 10.0.4 does not have. The part has a marked end that this footprint does not show: mark it on the board. No 3D model.")
 		(tags "power shielded")
 		(property "Reference" "L2"
 			(at 0 -1.75 90)
@@ -1033,17 +1033,6 @@
 			(uuid "46bcfec1-d51d-4b35-bdef-056fc8b4b8b7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Abracon_AOTA-B201610S.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
 	)
 	(footprint "KMLib_Connectors:HRO_TYPE-C-31-M-12"
 		(layer "F.Cu")
