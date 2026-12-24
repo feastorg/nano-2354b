@@ -123,7 +123,7 @@ needs 0.7 × 5 V.
   the same order, and the core regulator faces the free side.
 - U1's ground pad has 8 thermal vias in a cross. Its paste is four 1.23 mm windows instead of KiCad's
   nine, so that every via is 0.17 mm or more from paste. Keep the edit when updating footprints.
-  bread-infra's `--prefab` check still lists these vias: it counts any via in a pad that has paste.
+  bread-infra's `--prefab` check lists these vias as information: they clear the paste.
 - Core regulator: RP2350 datasheet 6.3.8, figure 26, turned 90 degrees clockwise. C17, C18, L2, C19 and R8
   are on F with U1. The C17 and C18 grounds and VREG_PGND are an island on F that meets In1 at one point,
   two vias. C19 has its own via, and VREG_FB comes from C18, not under L2.
@@ -157,8 +157,8 @@ The pre-fab checklist and how to order from JLC are in bread-infra's
 [jlc-ordering.md](https://github.com/feastorg/bread-infra/blob/main/docs/jlc-ordering.md#pre-fab-checklist).
 
 - [ ] Pre-fab checklist passed
-- [ ] JLC placement rows in bread-infra for the six new parts: C39843328, C42411119, C20625731, C23733, C1548,
-      C25105. A trial on 2026-12-23 aligned all six at 0 degrees, pin 1 confirmed for U1 and Y1.
+- [x] JLC placement rows in bread-infra for the six new parts (v1.21.13): all at 0 degrees, pin 1 confirmed for U1
+      and Y1.
 - [ ] L2's orientation. Its marked end must sit on +1V1, by the board's silkscreen dot. JLC's footprint for
       C42411119 draws the dot at pad 2, which is +1V1 here, so 0 degrees is right. The alignment tool treats
       L2 as unpolarized and does not check this: check the dot in JLC's placement preview.
