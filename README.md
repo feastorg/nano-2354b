@@ -100,6 +100,29 @@ needs 0.7 × 5 V.
   GPIO36 and 37, SPI0 on GPIO17, 19, 20 and 34.
 - Chip stepping A2 has erratum RP2350-E9: an input left between logic levels leaks about 120 µA
   and can stick near 2.2 V. Use a pull-down of 8.2 kΩ or less. A3 and A4 are not affected.
+  The test program in [`firmware/`](firmware/) prints the stepping.
+
+## Firmware
+
+[`firmware/`](firmware/) is a PlatformIO project with a bring-up test. It builds, but **I have not run it on a board yet**.
+
+    cd firmware
+    pio run
+
+- The official `raspberrypi` platform has no RP2350 board, so `platformio.ini` pins a commit of
+  [maxgerhardt/platform-raspberrypi](https://github.com/maxgerhardt/platform-raspberrypi) and release 6.5.0 of the
+  [arduino-pico](https://github.com/earlephilhower/arduino-pico) core. The first build downloads a few hundred MB.
+- First upload: enter the bootloader as above, then copy `.pio/build/nano_2354b/firmware.uf2` to the USB drive, or run
+  `pio run -t upload`.
+- After that `pio run -t upload` resets the board into the bootloader over USB. If the firmware has hung, use the buttons.
+- Use the names `D0` to `D13` and `A0` to `A7`. The core takes a plain number as a GPIO, so `digitalWrite(13, HIGH)`
+  drives GPIO13, which is D9.
+- `Serial` is USB. `Serial1` is D1 and D0, `Wire` is A4 and A5, `SPI` is D10 to D13, and `Serial2` can use D8 (TX) and D9 (RX).
+  `analogRead` works on A0 to A3, A6 and A7, and returns 0 on A4 and A5.
+
+The test blinks LED L, which also toggles D13, and prints the chip stepping and a counter on the USB serial port. Type `?` in
+`pio device monitor` for its commands: a pin name such as `D3` holds that header pin high for a meter, `low` and `off` take it
+low and release it, and `i2c` scans A4 and A5. Run it with the board out of any carrier.
 
 ## Power
 
@@ -168,7 +191,7 @@ The pre-fab checklist and how to order from JLC are in bread-infra's
       C42411119 draws the dot at pad 2, which is +1V1 here, so 0 degrees is right. The alignment tool treats
       L2 as unpolarized and does not check this: check the dot in JLC's placement preview.
 - [ ] The stepping of JLC's C39843328. The draft Slice Interface 2 asks for A4 or later, because of erratum
-      RP2350-E9. I have not found it stated.
+      RP2350-E9. I have not found it stated. The datasheet (appendix C) fixes E9 from A3 on, and A4 changes only the bootrom.
 
 ## Development
 
