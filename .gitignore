@@ -51,3 +51,6 @@ working/
 # ── This repo ────────────────────────────────────────────────────────────────
 # just check and just bom write their reports here.
 /build/
+
+# PlatformIO build output
+.pio/
